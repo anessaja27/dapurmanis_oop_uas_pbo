@@ -1,0 +1,131 @@
+digraph DapurManisUML {
+    graph [
+        rankdir=BT,
+        bgcolor="#ffffff",
+        nodesep=0.65,
+        ranksep=0.85,
+        fontname="Segoe UI",
+        fontsize=12,
+        pad="0.4"
+    ];
+    node [
+        shape=record,
+        style="filled",
+        fillcolor="#fffaf5",
+        color="#800020",
+        fontname="Segoe UI",
+        fontsize=10,
+        penwidth=1.5
+    ];
+    edge [
+        color="#800020",
+        fontname="Segoe UI",
+        fontsize=9,
+        penwidth=1.3
+    ];
+
+    // ==========================================
+    // PRODUK BAKERY HIERARCHY
+    // ==========================================
+
+    ProdukBakery [
+        fillcolor="#fbeae8",
+        color="#800020",
+        label="{«abstract»\nProdukBakery|# _id_produk : str\l# _nama_produk : str\l# _kategori : str\l# _deskripsi : str\l# _gambar_file : str\l- __hpp : float\l- __margin_keuntungan_persen : float\l- __stok : int\l- __varian_porsi : List[dict]\l|+ get_hpp() : float\l+ set_hpp(val: float) : void\l+ get_stok() : int\l+ set_stok(val: int) : void\l+ get_varian_porsi() : List[dict]\l+ kurangi_stok(qty, kode_porsi) : void\l«abstract» + hitung_harga_jual() : float\l«abstract» + hitung_lama_simpan_hari() : int\l«abstract» + get_instruksi_penyimpanan() : str\l}"
+    ];
+
+    CakeTart [
+        label="{CakeTart|- __diameter_cm : int\l- __tipe_frosting : str\l|+ hitung_harga_jual() : float [override]\l+ hitung_lama_simpan_hari() : int [override=3]\l}"
+    ];
+
+    PastryCroissant [
+        label="{PastryCroissant|- __layer_butter : int\l- __menit_hangat : int\l|+ hitung_harga_jual() : float [override]\l+ hitung_lama_simpan_hari() : int [override=2]\l}"
+    ];
+
+    DonatGourmet [
+        label="{DonatGourmet|- __glaze : str\l- __filling : str\l|+ hitung_harga_jual() : float [override]\l+ hitung_lama_simpan_hari() : int [override=1]\l}"
+    ];
+
+    CookiesMacaron [
+        label="{CookiesMacaron|- __bahan_utama : str\l- __kemasan_jar : bool\l|+ hitung_harga_jual() : float [override]\l+ hitung_lama_simpan_hari() : int [override=14]\l}"
+    ];
+
+    CakeTart -> ProdukBakery [arrowhead="empty", penwidth=2.0];
+    PastryCroissant -> ProdukBakery [arrowhead="empty", penwidth=2.0];
+    DonatGourmet -> ProdukBakery [arrowhead="empty", penwidth=2.0];
+    CookiesMacaron -> ProdukBakery [arrowhead="empty", penwidth=2.0];
+
+    // ==========================================
+    // PESANAN HIERARCHY
+    // ==========================================
+
+    Pesanan [
+        fillcolor="#faf4ed",
+        color="#78350f",
+        label="{«abstract»\nPesanan|# _id_pesanan : str\l# _nama_pelanggan : str\l# _metode_bayar : str\l# _status_proses : str\l- __items : List[dict]\l- __subtotal : float\l- __diskon_voucher : float\l- __ongkos_kirim : float\l|+ tambah_item(..., addons, tulisan_kue) : void\l+ set_voucher(kode, diskon) : void\l«abstract» + get_biaya_layanan_tambahan() : float\l«abstract» + get_tipe_pesanan() : str\l+ hitung_total_akhir() : float\l}"
+    ];
+
+    PesananDineInTakeaway [
+        label="{PesananDineInTakeaway||+ get_biaya_layanan_tambahan() : float [override=0]\l+ get_tipe_pesanan() : str [override]\l}"
+    ];
+
+    PesananDelivery [
+        label="{PesananDelivery|+ alamat_tujuan : str\l+ jarak_km : float\l+ latitude_tujuan : float\l+ longitude_tujuan : float\l|+ hitung_ongkir_fn(jarak_km) : float\l+ get_biaya_layanan_tambahan() : float [override=0]\l+ get_tipe_pesanan() : str [override]\l}"
+    ];
+
+    PesananCustomCatering [
+        label="{PesananCustomCatering|+ pesan_ucapan : str\l|+ get_biaya_layanan_tambahan() : float [override=15000]\l+ get_tipe_pesanan() : str [override]\l}"
+    ];
+
+    PesananDineInTakeaway -> Pesanan [arrowhead="empty", penwidth=2.0];
+    PesananDelivery -> Pesanan [arrowhead="empty", penwidth=2.0];
+    PesananCustomCatering -> Pesanan [arrowhead="empty", penwidth=2.0];
+
+    // ==========================================
+    // ADDON, VOUCHER, GRAPH, TREE, DB LOADER
+    // ==========================================
+
+    AddonKue [
+        label="{AddonKue|# _kode_addon : str\l# _nama_addon : str\l- __harga_addon : float\l- __stok_addon : int\l|+ kurangi_stok(qty) : void\l}"
+    ];
+
+    VoucherPromo [
+        label="{VoucherPromo|# _kode : str\l- __tipe : str\l- __nilai : float\l- __kuota : int\l- __status_voucher : str\l|+ cek_kelayakan(subtotal, list_kat) : Tuple\l+ hitung_potongan(subtotal, ongkir) : float\l}"
+    ];
+
+    DeliveryGraph [
+        label="{DeliveryGraph|+ nodes : Dict[str, dict]\l+ adj_list : Dict[str, list]\l|+ dijkstra_rute_terdekat(asal, tujuan) : Tuple\l+ hitung_jarak_haversine(lat1, lon1, lat2, lon2) : float\l+ hitung_ongkir(jarak_km) : float\l}"
+    ];
+
+    ResepBahanTree [
+        label="{ResepBahanTree|+ root : ResepNode\l|+ traverse_preorder() : List[str]\l}"
+    ];
+
+    DatabaseSQLLoader [
+        fillcolor="#eff6ff",
+        color="#1d4ed8",
+        label="{DatabaseSQLLoader|+ sql_path : str\l|+ load_all_data() : Tuple\l}"
+    ];
+
+    BakeryManager [
+        fillcolor="#fef3c7",
+        color="#b45309",
+        label="{BakeryManager|+ katalog : List[ProdukBakery]\l+ addons : List[AddonKue]\l+ vouchers : List[VoucherPromo]\l+ riwayat_pesanan : List[Pesanan]\l+ toko_config : Dict\l+ active_user : str\l|+ hitung_kalkulasi_pesanan(*args, **kwargs) : dict [Overloading]\l+ buat_pesanan_baru(pesanan: Pesanan) : void\l+ set_active_user(username: str) : void\l+ hitung_ringkasan_bisnis() : dict\l}"
+    ];
+
+    BakeryManager -> ProdukBakery [arrowhead="diamond", label="1..*"];
+    BakeryManager -> Pesanan [arrowhead="diamond", label="0..*"];
+    BakeryManager -> AddonKue [arrowhead="diamond", label="1..*"];
+    BakeryManager -> VoucherPromo [arrowhead="diamond", label="1..*"];
+    BakeryManager -> DeliveryGraph [arrowhead="vee"];
+    BakeryManager -> ResepBahanTree [arrowhead="vee"];
+    BakeryManager -> DatabaseSQLLoader [arrowhead="vee", label="loads SQL"];
+
+    MainWindow [
+        fillcolor="#2a1518",
+        fontcolor="white",
+        label="{MainWindow (Desktop POS + RBAC)|- manager : BakeryManager\l|+ ganti_tab(tab_id: str) : void\l}"
+    ];
+
+    MainWindow -> BakeryManager [arrowhead="vee"];
+}
